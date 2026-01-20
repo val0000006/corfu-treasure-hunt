@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Corfu Treasure Hunt</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+<h1>Loading treasure hunt…</h1>
+
+<script>
+const locations = [
+  { name:"Old Fortress View", lat:39.6243, lng:19.9217, radius:80,
+    clue:"🍄 Where stone guards the sea, the first spores rest in shade." },
+  { name:"Spianada Green", lat:39.6229, lng:19.9187, radius:100,
+    clue:"🌿 Leaves speak in symmetry. Observe what grows in pairs." },
+  { name:"Faliraki Edge", lat:39.6214, lng:19.9238, radius:90,
+    clue:"🌱 Seeds travel without feet. Stand where land meets water." }
+];
+
+let current = 0;
+
+function distance(a,b,c,d){
+  const R=6371000, toRad=v=>v*Math.PI/180;
+  const dLat=toRad(c-a), dLon=toRad(d-b);
+  const x=Math.sin(dLat/2)**2 +
+    Math.cos(toRad(a))*Math.cos(toRad(c))*Math.sin(dLon/2)**2;
+  return 2*R*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+}
+
+function update(){
+  navigator.geolocation.getCurrentPosition(p=>{
+    const t=locations[current];
+    const d=distance(p.coords.latitude,p.coords.longitude,t.lat,t.lng);
+    document.body.innerHTML=
+      `<h2>${t.name}</h2>
+       <p>${d<t.radius ? t.clue : "You are not close yet."}</p>
+       ${d<t.radius ? "<button onclick='next()'>Continue</button>" : ""}`;
+  });
+}
+
+function next(){
+  current++;
+  current >= locations.length
+    ? document.body.innerHTML="<h2>🌼 Final clue: The journal waits where old roots meet broken shade.</h2>"
+    : update();
+}
+
+update();
+</script>
+</body>
+</html>
